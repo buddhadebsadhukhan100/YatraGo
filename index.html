@@ -6,18 +6,18 @@
 <title>YatraGo – Book flights and trains</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eaf0f6;--ink:#0d1b2e;--mut:#5b6b80;--card:#fff;--line:#d3dde8;--air:#2f4fd8;--rail:#0f8a6a;--acc:var(--air)}
-body.rail{--acc:var(--rail)}
+:root{--bg:#bfdcf6;--bg2:#e2f0fc;--panel:#edf6fe;--ink:#0d1b2e;--mut:#4d6178;--card:#fff;--line:#b4cde6;--air:#2f4fd8;--rail:#0f8a6a;--acc:var(--air);--h1:#1b3fa8;--h2:#2d74d0}
+body.rail{--acc:var(--rail);--h1:#0a5c49;--h2:#13846a;--bg:#bfe6d8;--bg2:#e4f5ee;--panel:#eefaf5;--line:#b3dccd}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:.2s}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:.2s}
 h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;line-height:1.15}
 .wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
 .logo{font:800 24px 'Bricolage Grotesque',sans-serif}
 .logo span{color:var(--acc)}
-nav button{background:none;border:0;font:600 15px Figtree;color:var(--mut);padding:8px 10px;cursor:pointer;border-bottom:2px solid transparent}
+nav button{background:none;border:0;font:600 14px Figtree;color:var(--mut);padding:8px 6px;cursor:pointer;border-bottom:2px solid transparent}
 nav button.on{color:var(--ink);border-color:var(--acc)}
-.panel{background:var(--card);border-radius:16px;padding:20px;border:1px solid var(--line)}
+.panel{background:var(--panel);border-radius:16px;padding:20px;border:1px solid var(--line)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 .tab{flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);background:#fff;font:700 16px Figtree;cursor:pointer;color:var(--mut)}
 .tab.on{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,#fff)}
@@ -36,6 +36,12 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .res .btn{width:auto;margin:0;padding:10px 18px}
 .muted{color:var(--mut);font-size:14px}
 .hide{display:none}
+.tabs.sub{margin-top:-4px}
+.stab{flex:1;padding:9px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 14px Figtree;cursor:pointer;color:var(--mut)}
+.stab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.a{color:var(--acc);font-weight:600}
+.al{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.al a{padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;text-decoration:none;font-size:14px}
 .ticket{background:#fff;border-radius:16px;border:1px solid var(--line);overflow:hidden;margin-top:14px;display:flex;flex-wrap:wrap}
 .ticket .main{flex:1 1 380px;padding:20px;border-right:2px dashed var(--line)}
 .ticket .stub{flex:1 1 140px;padding:20px;background:color-mix(in srgb,var(--tc,#2f4fd8) 10%,#fff);display:flex;flex-direction:column;justify-content:center;gap:4px}
@@ -45,31 +51,127 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
 .err{color:#b3261e;font-size:14px;margin-top:8px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.ticket .main{border-right:0;border-bottom:2px dashed var(--line)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:22px;padding:20px 22px 78px;background:radial-gradient(circle at 88% 15%,rgba(255,255,255,.28),transparent 45%),linear-gradient(135deg,var(--h1),var(--h2));margin-bottom:0}
+.hero::after{content:"✈️";position:absolute;right:18px;top:62px;font-size:110px;opacity:.15;transform:rotate(-12deg);pointer-events:none}
+body.rail .hero::after{content:"🚆"}
+.hero header{position:relative;z-index:1;margin-bottom:26px}
+.hero h1{font-size:clamp(28px,6vw,40px);position:relative;z-index:1}
+.hero p{margin:8px 0 0;font-size:16px;color:rgba(255,255,255,.92);max-width:460px;position:relative;z-index:1}
+.hero .logo{color:#fff}.hero .logo span{color:#ffd24a}
+.hero nav button{color:rgba(255,255,255,.8)}
+.hero nav button.on{color:#fff;border-color:#ffd24a}
+.hero.small{padding-bottom:16px;margin-bottom:18px}
+.hero.small h1,.hero.small p,.hero.small::after{display:none}
+.hero.small header{margin-bottom:0}
+#vSearch .panel{margin-top:-54px;position:relative;z-index:2}
+.panel{border:0;box-shadow:0 14px 34px rgba(20,50,100,.16)}
+.btn:not(.ghost){background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 65%,#4cc3f5));box-shadow:0 6px 16px color-mix(in srgb,var(--acc) 35%,transparent)}
+.tab{border-radius:999px}
+.pop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.pop button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:600 13px Figtree;color:var(--ink);cursor:pointer}
+.pop button:hover{border-color:var(--acc);color:var(--acc)}
+.res{box-shadow:0 2px 8px rgba(20,50,100,.07);transition:transform .15s,box-shadow .15s}
+.res:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,50,100,.14)}
+.badge{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 15px 'Bricolage Grotesque';color:#fff;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#4cc3f5));flex:none}
+.ticket{border-left:6px solid var(--tc,#2f4fd8);box-shadow:0 8px 22px rgba(20,50,100,.12)}
+footer{text-align:center;color:var(--mut);font-size:13px;margin-top:40px}
+.seats{margin-top:6px;overflow-x:auto}
+.seats .row{display:flex;gap:6px;align-items:center;justify-content:center;margin:5px 0}
+.rn{width:20px;font-size:12px;color:var(--mut);text-align:right}
+.aisle{width:22px;flex:none}
+.seat{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;font:600 13px Figtree;cursor:pointer;color:var(--ink);padding:0}
+.seat.tk{background:#d9dee5;color:#8a96a5;border-color:#d9dee5;cursor:not-allowed}
+.seat.pre{border-color:#2f4fd8;box-shadow:inset 0 0 0 1px #2f4fd8}
+.seat.leg{border-color:#e29a00;box-shadow:inset 0 0 0 1px #e29a00}
+.seat.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.berths{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px}
+.berths .seat{width:100%;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.berths small{font-size:10px;font-weight:500}
+.gapL{margin-left:12px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:12px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);vertical-align:-3px;margin-right:4px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.chip{flex:1 1 120px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:10px;text-align:left;cursor:pointer;font:700 14px Figtree;color:var(--ink)}
+.chip small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.chip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,#fff)}
+.tot{font:700 17px 'Bricolage Grotesque';margin-top:14px}
+.tag{display:inline-block;font:700 11px Figtree;padding:2px 8px;border-radius:999px;background:#fff3d6;color:#8a5a00;margin-left:4px}
+.tag.best{background:#d9f5e7;color:#0b6b45}
+.clsrow{flex-basis:100%;display:flex;gap:8px;flex-wrap:wrap}
+.cls{flex:1 1 130px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;font:600 14px Figtree;color:var(--ink);cursor:pointer;text-align:left}
+.cls:hover{border-color:var(--acc)}
+.cls small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.pop button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.amt{font:600 16px Figtree;margin:6px 0 10px}.amt b{font:800 26px 'Bricolage Grotesque';color:var(--acc);margin-left:6px}
+.dot{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font:800 12px Figtree;margin-right:6px;vertical-align:-5px}
+.proc{text-align:center;padding:24px 0}
+.spin{width:44px;height:44px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
+<div class="hero" id="hero"><header>
   <div class="logo">Yatra<span>Go</span></div>
-  <nav><button id="nSearch" class="on">Search</button><button id="nBook">My bookings <span id="cnt"></span></button></nav>
+  <nav><button id="nSearch" class="on">Search</button><button id="nAir">Airlines</button><button id="nBook">My bookings <span id="cnt"></span></button></nav>
 </header>
+<h1>Where to next?</h1>
+<p>Flights and trains across India and the world, all in one place.</p></div>
 
 <section id="vSearch">
   <div class="panel">
     <div class="tabs">
-      <button class="tab on" data-m="air">Flights</button>
-      <button class="tab" data-m="rail">Trains</button>
+      <button class="tab on" data-t="air">✈️ Flights</button>
+      <button class="tab" data-t="rail">🚆 Trains</button>
+    </div>
+    <div class="tabs sub" id="sub">
+      <button class="stab on" data-m="dom">Domestic</button>
+      <button class="stab" data-m="intl">International</button>
     </div>
     <div class="grid">
       <label>From<select id="from"></select></label>
       <label>To<select id="to"></select></label>
       <label>Date<input type="date" id="date"></label>
-      <label>Passengers<select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label>Passengers<select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label id="cabinL">Cabin<select id="cabin"><option>Economy</option><option>Premium Economy</option><option>Business</option></select></label>
     </div>
     <div class="err" id="err"></div>
     <button class="btn" id="go">Search</button>
   </div>
+  <div class="pop" id="pop"></div>
+  <div class="pop hide" id="sortbar"></div>
   <div id="results"></div>
+</section>
+
+<section id="vSeat" class="hide">
+  <div class="panel">
+    <h2>Choose your seats</h2>
+    <p class="muted" id="sSum"></p>
+    <div id="fareBox"></div><div id="coachBox"></div>
+    <div class="legend" id="legend"></div>
+    <div id="map" class="seats"></div>
+    <div class="tot" id="tot"></div>
+    <div class="err" id="err3"></div>
+    <button class="btn ghost" id="auto" style="margin-top:12px">Auto-pick free seats</button>
+    <button class="btn" id="toPass">Continue</button>
+    <button class="btn ghost" id="backR" style="margin-top:10px">Back to results</button>
+  </div>
+</section>
+
+<section id="vPay" class="hide">
+  <div class="panel">
+    <h2>Payment</h2>
+    <p class="muted" id="pSum"></p>
+    <div id="payBox">
+      <div class="amt">Amount to pay <b id="pAmt"></b></div>
+      <div id="methods"></div>
+      <div class="err" id="err4"></div>
+      <button class="btn" id="payBtn">Pay</button>
+      <button class="btn ghost" id="backP" style="margin-top:10px">Back to passenger details</button>
+      <p class="muted" style="margin-top:12px">Demo mode: no real money is charged and no bank details are collected.</p>
+    </div>
+    <div id="procBox" class="hide proc"></div>
+  </div>
 </section>
 
 <section id="vPass" class="hide">
@@ -78,23 +180,47 @@ input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srg
     <p class="muted" id="sel"></p>
     <div id="paxForms"></div>
     <div class="err" id="err2"></div>
-    <button class="btn" id="pay">Confirm booking</button>
-    <button class="btn ghost" id="back" style="margin-top:10px">Back to results</button>
+    <button class="btn" id="pay">Continue to payment</button>
+    <button class="btn ghost" id="back" style="margin-top:10px">Back to seats</button>
   </div>
+</section>
+
+<section id="vAir" class="hide">
+  <h2>Airlines and booking sites</h2>
+  <div id="airList"></div>
 </section>
 
 <section id="vBook" class="hide">
   <h2 id="bTitle">My bookings</h2>
   <div id="list"></div>
 </section>
+<footer>YatraGo · A demo project · Fares and times are sample data</footer>
 </div>
 
 <script>
-const CITIES={air:["Delhi","Mumbai","Bengaluru","Chennai","Kolkata","Hyderabad","Goa","Jaipur"],
+const IRCTC="https://www.irctc.co.in";
+const DOM=[{n:"IndiGo",c:"6E",u:"https://www.goindigo.in"},{n:"Air India",c:"AI",u:"https://www.airindia.com"},{n:"Akasa Air",c:"QP",u:"https://www.akasaair.com"},{n:"SpiceJet",c:"SG",u:"https://www.spicejet.com"},{n:"Air India Express",c:"IX",u:"https://www.airindiaexpress.com"},{n:"Alliance Air",c:"9I",u:"https://www.allianceair.in"},{n:"Star Air",c:"S5",u:"https://www.starair.in"}];
+const FOR=[["Emirates","EK","emirates.com"],["Qatar Airways","QR","qatarairways.com"],["Singapore Airlines","SQ","singaporeair.com"],["Etihad Airways","EY","etihad.com"],["Lufthansa","LH","lufthansa.com"],["British Airways","BA","britishairways.com"],["Air France","AF","airfrance.com"],["KLM","KL","klm.com"],["Turkish Airlines","TK","turkishairlines.com"],["Thai Airways","TG","thaiairways.com"],["Malaysia Airlines","MH","malaysiaairlines.com"],["Cathay Pacific","CX","cathaypacific.com"],["Japan Airlines","JL","jal.com"],["ANA","NH","ana.co.jp"],["Qantas","QF","qantas.com"],["Air Canada","AC","aircanada.com"],["United Airlines","UA","united.com"],["American Airlines","AA","aa.com"],["Delta Air Lines","DL","delta.com"],["Saudia","SV","saudia.com"],["Oman Air","WY","omanair.com"],["Gulf Air","GF","gulfair.com"],["Kuwait Airways","KU","kuwaitairways.com"],["Swiss","LX","swiss.com"],["Virgin Atlantic","VS","virginatlantic.com"],["Korean Air","KE","koreanair.com"],["AirAsia","AK","airasia.com"],["Scoot","TR","flyscoot.com"]].map(a=>({n:a[0],c:a[1],u:"https://www."+a[2]}));
+const RAIL=[["Rajdhani Express","12",["3A","2A","1A"]],["Shatabdi Express","12",["CC"]],["Vande Bharat","22",["CC"]],["Duronto Express","12",["SL","3A","2A","1A"]],["Mail Express","12",["SL","3A","2A"]],["Garib Rath","12",["3A"]],["Humsafar Express","22",["3A"]]].map(a=>({n:a[0],c:a[1],k:a[2],u:IRCTC}));
+const BUD=["IndiGo","Akasa Air","SpiceJet","Air India Express","Alliance Air","Star Air","AirAsia","Scoot"];
+const CABINS={Economy:1,"Premium Economy":1.5,Business:2.6};
+const FARES=[["Saver",.88,"Cheapest · cabin bag only"],["Standard",1,"Checked bag + meal"],["Flexi",1.3,"Free changes + priority"]];
+const P8="LB MB UB LB MB UB SL SU";
+const RC={SL:{n:"Sleeper",m:1,co:"S",nc:6,cnt:72,pat:P8,cols:8,gap:6},"3A":{n:"AC 3 Tier",m:2.6,co:"B",nc:4,cnt:64,pat:P8,cols:8,gap:6},"2A":{n:"AC 2 Tier",m:3.7,co:"A",nc:2,cnt:48,pat:"LB UB LB UB SL SU",cols:6,gap:4},"1A":{n:"First AC",m:6.2,co:"H",nc:1,cnt:24,pat:"LB UB",cols:4,gap:0},CC:{n:"Chair Car",m:2.2,co:"C",nc:3,cnt:78,pat:"W M A A W",cols:5,gap:3}};
+const POOL={dom:DOM,intl:[...DOM.slice(0,5),...FOR],rail:RAIL};
+const CODES={Seoul:"ICN",Shanghai:"PVG",Jakarta:"CGK",Bali:"DPS",Manila:"MNL",Male:"MLE",Melbourne:"MEL",Auckland:"AKL",Amsterdam:"AMS",Rome:"FCO",Zurich:"ZRH",Istanbul:"IST",Riyadh:"RUH",Jeddah:"JED",Muscat:"MCT","Kuwait City":"KWI",Cairo:"CAI",Nairobi:"NBO",Johannesburg:"JNB",Vancouver:"YVR",Chicago:"ORD","Los Angeles":"LAX","San Francisco":"SFO",Delhi:"DEL",Mumbai:"BOM",Bengaluru:"BLR",Chennai:"MAA",Kolkata:"CCU",Hyderabad:"HYD",Goa:"GOI",Jaipur:"JAI",Pune:"PNQ",Ahmedabad:"AMD",Kochi:"COK",Lucknow:"LKO",Dubai:"DXB","Abu Dhabi":"AUH",Doha:"DOH",Colombo:"CMB",Kathmandu:"KTM",Dhaka:"DAC",Bangkok:"BKK","Kuala Lumpur":"KUL",Singapore:"SIN","Hong Kong":"HKG",Tokyo:"NRT",Frankfurt:"FRA",Paris:"CDG",London:"LHR",Sydney:"SYD",Toronto:"YYZ","New York":"JFK"};
+const code=c=>CODES[c]||c.slice(0,3).toUpperCase();
+const link=(n,u)=>u?`<a class="a" href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`:n;
+const CITIES={dom:["Delhi","Mumbai","Bengaluru","Chennai","Kolkata","Hyderabad","Goa","Jaipur","Pune","Ahmedabad","Kochi"],
 rail:["Delhi","Mumbai","Bengaluru","Chennai","Kolkata","Hyderabad","Lucknow","Jaipur"]};
-const CARRIERS={air:["SkyJet","AirNova","BlueWing","Cirrus Air"],rail:["Rajdhani Express","Shatabdi","Vande Bharat","Duronto"]};
-const CLASSES={air:[["Economy",1],["Business",2.4]],rail:[["Sleeper",1],["3AC",1.9],["2AC",2.6]]};
-let mode="air",pick=null,last=null,bookings=[];
+const CLASSES={dom:[["Economy",1],["Business",2.4]],intl:[["Economy",1],["Premium Economy",1.5],["Business",3]],rail:[["Sleeper",1],["3AC",1.9],["2AC",2.6]]};
+let mode="dom",pick=null,last=null,bookings=[];
+const IND={Delhi:[28.6,77.2],Mumbai:[19.1,72.9],Bengaluru:[13,77.6],Chennai:[13.1,80.3],Kolkata:[22.6,88.4],Hyderabad:[17.4,78.5],Goa:[15.4,73.8],Jaipur:[26.9,75.8],Pune:[18.5,73.9],Ahmedabad:[23,72.6],Kochi:[10,76.3],Lucknow:[26.8,81]};
+const WORLD={Dubai:[25.3,55.4],"Abu Dhabi":[24.4,54.6],Doha:[25.3,51.6],Muscat:[23.6,58.3],"Kuwait City":[29.2,48],Riyadh:[24.9,46.7],Jeddah:[21.7,39.2],Colombo:[6.9,79.9],Male:[4.2,73.5],Kathmandu:[27.7,85.4],Dhaka:[23.8,90.4],Bangkok:[13.7,100.7],"Kuala Lumpur":[3.1,101.7],Singapore:[1.4,103.9],Jakarta:[-6.1,106.7],Bali:[-8.7,115.2],Manila:[14.5,121],"Hong Kong":[22.3,113.9],Shanghai:[31.1,121.8],Seoul:[37.5,126.4],Tokyo:[35.8,140.4],Sydney:[-33.9,151.2],Melbourne:[-37.7,144.8],Auckland:[-37,174.8],London:[51.5,-0.5],Paris:[49,2.5],Amsterdam:[52.3,4.8],Frankfurt:[50,8.6],Zurich:[47.5,8.6],Rome:[41.8,12.2],Istanbul:[41.3,28.7],Cairo:[30.1,31.4],Nairobi:[-1.3,36.9],Johannesburg:[-26.1,28.2],"New York":[40.6,-73.8],Chicago:[42,-87.9],"Los Angeles":[33.9,-118.4],"San Francisco":[37.6,-122.4],Toronto:[43.7,-79.6],Vancouver:[49.2,-123.2]};
+const GEO=Object.assign({},IND,WORLD),FOREIGN=Object.keys(WORLD).sort();
+const RG={Agra:[27.2,78],Amritsar:[31.6,74.9],Bhopal:[23.3,77.4],Bhubaneswar:[20.3,85.8],Chandigarh:[30.7,76.8],Coimbatore:[11,77],Dehradun:[30.3,78],Guwahati:[26.2,91.7],Gwalior:[26.2,78.2],Gorakhpur:[26.8,83.4],Haridwar:[29.9,78.2],Indore:[22.7,75.9],Jammu:[32.7,74.9],Jhansi:[25.4,78.6],Jodhpur:[26.3,73],Kanpur:[26.4,80.3],Kota:[25.2,75.8],Ludhiana:[30.9,75.9],Madurai:[9.9,78.1],Mangaluru:[12.9,74.9],Mysuru:[12.3,76.6],Nagpur:[21.1,79.1],Patna:[25.6,85.1],Prayagraj:[25.4,81.8],Raipur:[21.3,81.6],Rajkot:[22.3,70.8],Ranchi:[23.3,85.3],Siliguri:[26.7,88.4],Surat:[21.2,72.8],Thiruvananthapuram:[8.5,77],Tirupati:[13.6,79.4],Udaipur:[24.6,73.7],Vadodara:[22.3,73.2],Varanasi:[25.3,83],Vijayawada:[16.5,80.6],Visakhapatnam:[17.7,83.3]};
+Object.assign(GEO,RG);CITIES.rail=Object.keys(Object.assign({},IND,RG)).sort();
+const km=(a,b)=>{const[p,q]=[GEO[a],GEO[b]],r=Math.PI/180,d=Math.acos(Math.min(1,Math.sin(p[0]*r)*Math.sin(q[0]*r)+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.cos((p[1]-q[1])*r)));return Math.round(d*6371*1.05)};
 const $=id=>document.getElementById(id);
 
 try{bookings=JSON.parse(localStorage.getItem("yatrago")||"[]")}catch(e){bookings=[]}
@@ -105,81 +231,174 @@ const fmt=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padSta
 const inr=n=>"₹"+n.toLocaleString("en-IN");
 
 function fillCities(){
-  const o=CITIES[mode].map(c=>`<option>${c}</option>`).join("");
-  $("from").innerHTML=o;$("to").innerHTML=o;$("to").selectedIndex=1;
+  const o=a=>a.map(c=>`<option>${c}</option>`).join("");
+  if(mode==="intl"){
+    const g=`<optgroup label="India">${o(CITIES.dom)}</optgroup><optgroup label="Other countries">${o(FOREIGN)}</optgroup>`;
+    $("from").innerHTML=g;$("to").innerHTML=g;$("from").value="Delhi";$("to").value="Dubai";
+  }else{
+    $("from").innerHTML=o(CITIES[mode]);$("to").innerHTML=o(CITIES[mode]);$("from").value="Delhi";$("to").value=mode==="rail"?"Mumbai":CITIES.dom[1];
+  }
 }
+const POP={dom:[["Delhi","Mumbai"],["Mumbai","Bengaluru"],["Delhi","Goa"],["Chennai","Kolkata"]],intl:[["Delhi","Dubai"],["Mumbai","London"],["Bengaluru","Singapore"],["Delhi","New York"],["London","Delhi"]],rail:[["Delhi","Mumbai"],["Delhi","Lucknow"],["Chennai","Bengaluru"],["Kolkata","Delhi"]]};
+function renderPop(){
+  $("pop").innerHTML='<span class="muted">Popular:</span>'+POP[mode].map(([a,b])=>`<button data-a="${a}" data-b="${b}">${a} → ${b}</button>`).join("");
+  $("pop").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("from").value=b.dataset.a;$("to").value=b.dataset.b;search()});
+}
+const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+let lastAir="dom";
 function setMode(m){
-  mode=m;document.body.classList.toggle("rail",m==="rail");
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.m===m));
-  fillCities();$("results").innerHTML="";$("err").textContent="";
+  mode=m;if(m!=="rail")lastAir=m;
+  document.body.classList.toggle("rail",m==="rail");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",(t.dataset.t==="rail")===(m==="rail")));
+  document.querySelectorAll(".stab").forEach(t=>t.classList.toggle("on",t.dataset.m===m));
+  $("sub").classList.toggle("hide",m==="rail");$("cabinL").classList.toggle("hide",m==="rail");
+  fillCities();renderPop();$("sortbar").classList.add("hide");$("results").innerHTML="";$("err").textContent="";
 }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setMode(t.dataset.m));
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setMode(t.dataset.t==="rail"?"rail":lastAir));
+document.querySelectorAll(".stab").forEach(t=>t.onclick=()=>setMode(t.dataset.m));
 
 const today=new Date().toISOString().slice(0,10);
 $("date").value=today;$("date").min=today;
 
+const SORTS=[["price","Cheapest"],["dur","Fastest"],["dep","Earliest"]];
+let sortBy="price",sel={};
+const arrT=(d,u)=>{const t=d+u,n=Math.floor(t/1440);return fmt(t)+(n?` (+${n}d)`:"")};
+const fp=(x,f)=>Math.round(x.price*f/10)*10;
+const keyP=x=>x.mode==="rail"?Math.min(...x.k.map(c=>x.pr[c])):fp(x,.88);
+function railSeats(x,cls,co){const c=RC[cls],pt=c.pat.split(" "),r=seeded([x.from,x.to,x.date,x.code,cls,co].join());
+  return Array.from({length:c.cnt},(_,i)=>({id:i+1,t:pt[i%pt.length],tk:r()<.4,gap:!!c.gap&&i%c.cols===c.gap}))}
+const coachName=(c,n)=>RC[c].co+n;
+const left=(x,c)=>{let t=0;for(let n=1;n<=RC[c].nc;n++)t+=railSeats(x,c,coachName(c,n)).filter(s=>!s.tk).length;return t};
 function search(){
   const from=$("from").value,to=$("to").value,date=$("date").value,pax=+$("pax").value;
   if(from===to){$("err").textContent="Pick two different cities.";return}
+  if(mode==="intl"&&CITIES.dom.includes(from)&&CITIES.dom.includes(to)){$("err").textContent="Both cities are in India. Use the Domestic tab.";return}
   if(!date||date<today){$("err").textContent="Pick today or a later date.";return}
   $("err").textContent="";
-  const r=seeded(mode+from+to+date),dist=200+Math.floor(r()*1600);
-  const speed=mode==="air"?700:85,base=mode==="air"?2200+dist*3.2:300+dist*1.1;
-  const out=[];
-  for(let i=0;i<5;i++){
-    const dep=300+Math.floor(r()*1000),dur=Math.round(dist/speed*60)+(mode==="air"?40:0)+Math.floor(r()*30);
-    const [cls,mult]=CLASSES[mode][Math.floor(r()*CLASSES[mode].length)];
-    out.push({id:mode+i,carrier:CARRIERS[mode][Math.floor(r()*4)],code:(mode==="air"?"VG":"")+(100+Math.floor(r()*899)),
-      dep,dur,cls,price:Math.round(base*mult*(0.85+r()*0.4)/10)*10,from,to,date,pax,mode});
+  const r=seeded(mode+from+to+date),air=mode!=="rail",dist=mode==="rail"?Math.round(km(from,to)*1.2):km(from,to),cabin=air?$("cabin").value:"";
+  const speed=air?700:70,base=mode==="rail"?dist*.55:mode==="intl"?6000+dist*4.5:2200+dist*3.2;
+  const pl=mode==="intl"&&!CITIES.dom.includes(from)&&!CITIES.dom.includes(to)?FOR:POOL[mode],out=[];
+  for(let i=0;i<8;i++){
+    const dep=300+Math.floor(r()*1000),dur=Math.round(dist/speed*60)+(air?40:0)+Math.floor(r()*(air?30:90)),car=pl[Math.floor(r()*pl.length)],bud=BUD.includes(car.n);
+    const x={id:mode+i,carrier:car.n,url:car.u,code:(car.c||"")+(100+Math.floor(r()*899)),dep,dur,from,to,date,pax,mode,cabin,bud};
+    if(air)x.price=Math.round(base*CABINS[cabin]*(bud?.82:1)*(.85+r()*.4)/10)*10;
+    else{x.k=car.k;x.pr={};car.k.forEach(c=>x.pr[c]=Math.max(150,Math.round(base*RC[c].m*(.9+r()*.2)/10)*10))}
+    out.push(x);
   }
-  out.sort((a,b)=>a.dep-b.dep);last=out;
-  $("results").innerHTML=out.map((x,i)=>`
-   <div class="res"><div><div class="t">${fmt(x.dep)}</div><div class="muted">${x.from}</div></div>
-   <div class="mid">${x.carrier} · ${x.code}<b></b>${Math.floor(x.dur/60)}h ${x.dur%60}m · ${x.cls}</div>
-   <div style="text-align:right"><div class="t">${fmt(x.dep+x.dur)}</div><div class="muted">${x.to}</div></div>
-   <div style="text-align:right"><div class="price">${inr(x.price)}</div><div class="muted">per person</div></div>
-   <button class="btn" data-i="${i}">Select</button></div>`).join("");
-  document.querySelectorAll("#results .btn").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+  last=out;sortBy="price";renderResults();
+}
+function renderResults(){
+  last.sort((a,b)=>sortBy==="price"?keyP(a)-keyP(b):a[sortBy]-b[sortBy]);
+  const min=Math.min(...last.map(keyP));
+  $("sortbar").classList.remove("hide");
+  $("sortbar").innerHTML='<span class="muted">Sort:</span>'+SORTS.map(([k,l])=>`<button class="${k===sortBy?"on":""}" data-k="${k}">${l}</button>`).join("");
+  $("sortbar").querySelectorAll("button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.k;renderResults()});
+  $("results").innerHTML=last.map((x,i)=>{const rail=x.mode==="rail";return `
+   <div class="res"><span class="badge">${ini(x.carrier)}</span><div><div class="t">${fmt(x.dep)}</div><div class="muted">${x.from}</div></div>
+   <div class="mid">${link(x.carrier,x.url)} · ${x.code}${x.bud?' <span class="tag">Budget</span>':""}${keyP(x)===min?' <span class="tag best">Cheapest</span>':""}<b></b>${Math.floor(x.dur/60)}h ${x.dur%60}m${rail?"":" · "+x.cabin}</div>
+   <div style="text-align:right"><div class="t">${arrT(x.dep,x.dur)}</div><div class="muted">${x.to}</div></div>
+   ${rail?`<div class="clsrow">${x.k.map(c=>`<button class="cls" data-i="${i}" data-c="${c}"><b>${c}</b> ${inr(x.pr[c])}<small>${RC[c].n} · ${left(x,c)} seats left</small></button>`).join("")}</div>`
+   :`<div style="text-align:right"><div class="price">${inr(keyP(x))}</div><div class="muted">from, per person</div></div><button class="btn" data-i="${i}">Select</button>`}</div>`}).join("");
+  document.querySelectorAll("#results .btn,#results .cls").forEach(b=>b.onclick=()=>choose(+b.dataset.i,b.dataset.c));
 }
 $("go").onclick=search;
 
-function show(v){["vSearch","vPass","vBook"].forEach(x=>$(x).classList.toggle("hide",x!==v));
-  $("nSearch").classList.toggle("on",v!=="vBook");$("nBook").classList.toggle("on",v==="vBook")}
+function show(v){["vSearch","vSeat","vPass","vPay","vBook","vAir"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+  $("nSearch").classList.toggle("on",v==="vSearch"||v==="vSeat"||v==="vPass"||v==="vPay");$("nAir").classList.toggle("on",v==="vAir");$("hero").classList.toggle("small",v!=="vSearch");$("nBook").classList.toggle("on",v==="vBook")}
 
-function choose(i){
-  pick=last[i];
-  $("sel").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · ${inr(pick.price*pick.pax)} total`;
+function choose(i,c){pick=last[i];sel={fare:"Saver",cls:c||null,coach:c?coachName(c,1):null,seats:[]};renderSeat();show("vSeat")}
+const seatFee=n=>pick.cabin!=="Economy"?0:n<=6?350:(n===12||n===13)?600:0;
+function flightSeats(){const b=pick.cabin==="Business",lay=b?"AC|DF":"ABC|DEF",rows=b||pick.cabin==="Premium Economy"?8:30,r=seeded([pick.from,pick.to,pick.date,pick.code].join()),o=[];
+  for(let n=1;n<=rows;n++)for(const ch of lay)o.push(ch==="|"?{aisle:1,row:n}:{id:n+ch,ch,row:n,tk:r()<.35,fee:seatFee(n)});return o}
+const labels=()=>pick.mode==="rail"?sel.seats.map(n=>{const s=railSeats(pick,sel.cls,sel.coach).find(z=>z.id===n);return `${sel.coach}/${n} ${s.t}`}):sel.seats.slice();
+const fees=()=>pick.mode==="rail"?0:sel.seats.reduce((t,id)=>t+seatFee(parseInt(id)),0);
+const farePP=()=>pick.mode==="rail"?pick.pr[sel.cls]:fp(pick,FARES.find(f=>f[0]===sel.fare)[1]);
+function renderSeat(){
+  const rail=pick.mode==="rail",need=pick.pax;
+  $("sSum").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · ${rail?RC[sel.cls].n:pick.cabin} · ${need} passenger${need>1?"s":""}`;
+  $("fareBox").innerHTML=rail?"":`<h3>Choose a fare</h3><div class="chips">${FARES.map(f=>`<button class="chip${f[0]===sel.fare?" on":""}" data-f="${f[0]}">${f[0]} · ${inr(fp(pick,f[1]))}<small>${f[2]}</small></button>`).join("")}</div>`;
+  $("coachBox").innerHTML=rail?`<h3>Choose a coach</h3><div class="chips">${Array.from({length:RC[sel.cls].nc},(_,i)=>{const c=coachName(sel.cls,i+1);return `<button class="chip${c===sel.coach?" on":""}" data-co="${c}">${c}<small>${railSeats(pick,sel.cls,c).filter(z=>!z.tk).length} seats left</small></button>`}).join("")}</div>`:"";
+  let m="";
+  if(rail){const c=RC[sel.cls];m=`<div class="berths" style="--cols:${c.cols}">${railSeats(pick,sel.cls,sel.coach).map(z=>`<button class="seat${z.tk?" tk":""}${sel.seats.includes(z.id)?" on":""}${z.gap?" gapL":""}" data-s="${z.id}" ${z.tk?"disabled":""}><b>${z.id}</b><small>${z.t}</small></button>`).join("")}</div>`}
+  else{let h="",row=0;for(const z of flightSeats()){if(z.row!==row){if(row)h+="</div>";h+=`<div class="row"><span class="rn">${z.row}</span>`;row=z.row}
+      h+=z.aisle?'<span class="aisle"></span>':`<button class="seat${z.tk?" tk":""}${sel.seats.includes(z.id)?" on":""}${z.fee===350?" pre":z.fee===600?" leg":""}" data-s="${z.id}" ${z.tk?"disabled":""}>${z.ch}</button>`}
+    m=h+"</div>"}
+  $("map").innerHTML=m;
+  $("legend").innerHTML=`<span><i></i>Free</span><span><i style="background:#d9dee5"></i>Taken</span><span><i style="background:var(--acc)"></i>Yours</span>`+(rail?"":pick.cabin==="Economy"?`<span><i style="border-color:#2f4fd8"></i>Front +${inr(350)}</span><span><i style="border-color:#e29a00"></i>Extra legroom +${inr(600)}</span>`:"");
+  const tot=farePP()*need+fees();sel.total=tot;
+  $("tot").textContent=`${sel.seats.length}/${need} seats picked · Fare ${inr(farePP()*need)}${fees()?" + seats "+inr(fees()):""} = ${inr(tot)}`;
+  $("fareBox").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{sel.fare=b.dataset.f;renderSeat()});
+  $("coachBox").querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{sel.coach=b.dataset.co;sel.seats=[];renderSeat()});
+  $("map").querySelectorAll(".seat:not(.tk)").forEach(b=>b.onclick=()=>{const id=rail?+b.dataset.s:b.dataset.s,k=sel.seats.indexOf(id);
+    if(k>-1)sel.seats.splice(k,1);else{if(sel.seats.length>=need)sel.seats.shift();sel.seats.push(id)}$("err3").textContent="";renderSeat()});
+}
+$("auto").onclick=()=>{const need=pick.pax,pool=pick.mode==="rail"?railSeats(pick,sel.cls,sel.coach).filter(z=>!z.tk).map(z=>z.id):flightSeats().filter(z=>!z.aisle&&!z.tk&&!z.fee).map(z=>z.id);
+  sel.seats=pool.slice(0,need);renderSeat()};
+$("backR").onclick=()=>show("vSearch");
+$("toPass").onclick=()=>{
+  if(sel.seats.length!==pick.pax){$("err3").textContent=`Pick ${pick.pax} seat${pick.pax>1?"s":""} (${sel.seats.length} picked), or tap Auto-pick.`;return}
+  $("sel").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · Seats ${labels().join(", ")} · ${inr(sel.total)} total`+(pick.mode==="intl"?" · Carry a valid passport and check visa rules.":"");
   $("paxForms").innerHTML=Array.from({length:pick.pax},(_,k)=>`
    <div class="grid" style="margin-top:12px"><label>Passenger ${k+1} name<input class="pn" autocomplete="name"></label>
    <label>Age<input class="pa" type="number" min="1" max="120"></label></div>`).join("")
    +`<label style="margin-top:12px">Contact email<input id="mail" type="email" autocomplete="email"></label>`;
   $("err2").textContent="";show("vPass");
-}
-$("back").onclick=()=>show("vSearch");
+};
+$("back").onclick=()=>show("vSeat");
 
+let draft={},pm={k:"app",n:"PhonePe"};
+const APPS=[["PhonePe","#5f259f"],["Google Pay","#1a73e8"],["Paytm","#0aa5d6"],["BHIM","#e8590c"]];
+const BANKS=["State Bank of India","HDFC Bank","ICICI Bank","Axis Bank","Kotak Mahindra Bank","Punjab National Bank","Bank of Baroda","Canara Bank","Other bank"];
 $("pay").onclick=()=>{
   const names=[...document.querySelectorAll(".pn")].map(x=>x.value.trim());
   const ages=[...document.querySelectorAll(".pa")].map(x=>+x.value);
   if(names.some(n=>n.length<2)||ages.some(a=>!(a>0))){$("err2").textContent="Enter a name and age for every passenger.";return}
   if(!/^\S+@\S+\.\S+$/.test($("mail").value)){$("err2").textContent="Enter a valid email address.";return}
+  draft={names,mail:$("mail").value};renderPay();show("vPay");
+};
+function renderPay(){
+  $("payBox").classList.remove("hide");$("procBox").classList.add("hide");$("err4").textContent="";
+  $("pSum").textContent=`${pick.from} to ${pick.to} · ${pick.carrier} ${pick.code} · ${pick.pax} passenger${pick.pax>1?"s":""}`;
+  $("pAmt").textContent=inr(sel.total);$("payBtn").textContent=`Pay ${inr(sel.total)}`;
+  const chip=(n,k,inner)=>`<button class="chip${pm.n===n?" on":""}" data-n="${n}" data-k="${k}">${inner}</button>`;
+  $("methods").innerHTML=`<h3>UPI apps</h3><div class="chips">${APPS.map(([n,c])=>chip(n,"app",`<span class="dot" style="background:${c}">${n[0]}</span> ${n}`)).join("")}</div>
+   <h3 style="margin-top:14px">More ways to pay</h3><div class="chips">${chip("UPI ID","vpa","Enter UPI ID")}${chip("Net banking","bank","Net banking / bank transfer")}</div>`
+   +(pm.k==="vpa"?'<label style="margin-top:12px">UPI ID<input id="vpa" placeholder="name@bank" autocapitalize="none" autocomplete="off"></label>':"")
+   +(pm.k==="bank"?`<label style="margin-top:12px">Choose your bank<select id="bank">${BANKS.map(b=>`<option>${b}</option>`).join("")}</select></label>`:"");
+  $("methods").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{pm={n:b.dataset.n,k:b.dataset.k};renderPay()});
+}
+$("backP").onclick=()=>show("vPass");
+$("payBtn").onclick=()=>{
+  let target=pm.n;
+  if(pm.k==="vpa"){const v=$("vpa").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v)){$("err4").textContent="Enter a valid UPI ID, like name@bank.";return}target="UPI ("+v+")"}
+  if(pm.k==="bank")target=$("bank").value;
+  $("err4").textContent="";$("payBox").classList.add("hide");$("procBox").classList.remove("hide");
+  $("procBox").innerHTML=`<div class="spin"></div><h3>Opening ${target}…</h3><p class="muted">Please don't close this page.</p>`;
+  setTimeout(()=>{
+    $("procBox").innerHTML=`<h3>Approve payment in ${target}</h3><p class="muted">Pay ${inr(sel.total)} to YatraGo. This is a demo, so no real money moves.</p><button class="btn" id="ok">Approve payment</button><button class="btn ghost" id="no" style="margin-top:10px">Cancel</button>`;
+    $("ok").onclick=()=>finalize(pm.k==="bank"?target:pm.k==="vpa"?"UPI":pm.n);
+    $("no").onclick=()=>{renderPay();$("err4").textContent="Payment cancelled. Try again or pick another method."};
+  },1800);
+};
+function finalize(via){
   const used=new Set(bookings.map(b=>b.pnr));let pnr;
   do{pnr=Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("")}while(used.has(pnr));
-  const seats=names.map((_,k)=>(1+Math.floor(Math.random()*30))+"ABCDEF"[k%6]);
-  bookings.unshift({...pick,pnr,names,seats,email:$("mail").value,at:Date.now()});
+  const rail=pick.mode==="rail",txn=Array.from({length:12},()=>Math.floor(Math.random()*10)).join("");
+  bookings.unshift({...pick,pnr,names:draft.names,seats:labels(),cls:rail?`${RC[sel.cls].n} · Coach ${sel.coach}`:`${pick.cabin} · ${sel.fare}`,total:sel.total,email:draft.mail,pay:`${via} · Txn ${txn}`,at:Date.now()});
   save();renderBookings("Booking confirmed");show("vBook");
-};
+}
 
 function renderBookings(title){
   $("bTitle").textContent=title||"My bookings";
   $("cnt").textContent=bookings.length?`(${bookings.length})`:"";
   $("list").innerHTML=bookings.length?bookings.map((b,i)=>`
-   <div class="ticket" style="--tc:${b.mode==="air"?"#2f4fd8":"#0f8a6a"}">
-    <div class="main"><div class="muted">${b.mode==="air"?"Flight":"Train"} · ${b.carrier} ${b.code} · ${b.cls}</div>
-     <div class="route">${b.from.slice(0,3).toUpperCase()}<i></i>${b.to.slice(0,3).toUpperCase()}</div>
-     <div>${b.from} to ${b.to}</div><div class="muted">${b.date} · departs ${fmt(b.dep)} · arrives ${fmt(b.dep+b.dur)}</div>
+   <div class="ticket" style="--tc:${b.mode==="rail"?"#0f8a6a":"#2f4fd8"}">
+    <div class="main"><div class="muted">${b.mode==="rail"?"Train":b.mode==="intl"?"International flight":"Flight"} · ${link(b.carrier,b.url)} ${b.code} · ${b.cls}</div>
+     <div class="route">${code(b.from)}<i></i>${code(b.to)}</div>
+     <div>${b.from} to ${b.to}</div><div class="muted">${b.date} · departs ${fmt(b.dep)} · arrives ${arrT(b.dep,b.dur)}</div>
      <div style="margin-top:8px">${b.names.map((n,k)=>`${n} <span class="muted">· seat ${b.seats[k]}</span>`).join("<br>")}</div></div>
     <div class="stub"><span class="muted">Booking ref</span><span class="pnr">${b.pnr}</span>
-     <span class="muted">Paid ${inr(b.price*b.pax)}</span>
+     <span class="muted">Paid ${inr(b.total||b.price*b.pax)}</span>${b.pay?`<span class="muted">${b.pay}</span>`:""}
      <button class="btn ghost danger" data-c="${i}" style="margin-top:8px">Cancel</button></div></div>`).join("")
    :`<p class="muted">No bookings yet. Search for a trip to get started.</p>`;
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
@@ -189,7 +408,13 @@ function renderBookings(title){
 $("nBook").onclick=()=>{renderBookings();show("vBook")};
 $("nSearch").onclick=()=>show("vSearch");
 
-setMode("air");renderBookings();
+function renderAirlines(){
+  const g=(t,a)=>`<h3 style="margin-top:18px">${t}</h3><div class="al">${a.map(x=>link(x.n,x.u)).join("")}</div>`;
+  $("airList").innerHTML=g("Indian airlines",DOM)+g("International airlines",FOR)+g("Trains",[{n:"IRCTC – book Indian Railways tickets",u:IRCTC}])
+   +`<p class="muted">Links open each airline's official website. YatraGo is a demo project and is not affiliated with any airline.</p>`;
+}
+$("nAir").onclick=()=>show("vAir");
+renderAirlines();setMode("dom");renderBookings();
 </script>
 </body>
 </html>
