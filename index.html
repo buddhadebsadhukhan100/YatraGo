@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YatraGo – Book flights and trains</title>
+<meta name="claude:search" content="YatraGo is a demo booking site for flights and trains. Search domestic and international flights or Indian train routes, pick seats or coaches, enter passenger details, pay through a simulated UPI or net banking step and view tickets. Styled as a blue and green travel booking app, similar to MakeMyTrip or IRCTC.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#bfdcf6;--bg2:#e2f0fc;--panel:#edf6fe;--ink:#0d1b2e;--mut:#4d6178;--card:#fff;--line:#b4cde6;--air:#2f4fd8;--rail:#0f8a6a;--acc:var(--air);--h1:#1b3fa8;--h2:#2d74d0}
@@ -107,6 +108,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;margin-top:40px}
 .proc{text-align:center;padding:24px 0}
 .spin{width:44px;height:44px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+.stops{font-size:13px;font-weight:600;color:var(--ink);margin-top:2px}
+.lnk{background:none;border:0;color:var(--acc);font:600 14px Figtree;cursor:pointer;padding:4px 0}
+.det{flex-basis:100%;background:color-mix(in srgb,var(--acc) 6%,#fff);border-radius:10px;padding:10px 12px;font-size:14px}
+.seg{margin:4px 0}.lay{margin:6px 0;padding:6px 10px;border-left:3px solid #e29a00;background:#fff7e3;border-radius:6px;font-size:13px}
+.itin{margin-top:10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -269,6 +275,24 @@ function railSeats(x,cls,co){const c=RC[cls],pt=c.pat.split(" "),r=seeded([x.fro
   return Array.from({length:c.cnt},(_,i)=>({id:i+1,t:pt[i%pt.length],tk:r()<.4,gap:!!c.gap&&i%c.cols===c.gap}))}
 const coachName=(c,n)=>RC[c].co+n;
 const left=(x,c)=>{let t=0;for(let n=1;n<=RC[c].nc;n++)t+=railSeats(x,c,coachName(c,n)).filter(s=>!s.tk).length;return t};
+const HUBD=["Delhi","Mumbai","Bengaluru","Hyderabad","Chennai","Kolkata"],HUBI=["Delhi","Mumbai","Dubai","Doha","Abu Dhabi","Singapore","Istanbul","Frankfurt","London","Bangkok","Hong Kong","Kuala Lumpur","Colombo"];
+const tm=m=>fmt(m)+(m>=1440?` (+${Math.floor(m/1440)}d)`:""),hm=m=>Math.floor(m/60)+"h "+m%60+"m";
+function plan(x,r,dist){
+  const intl=x.mode==="intl",from=x.from,to=x.to,pre=x.code.replace(/\d+$/,""),num=()=>pre+(100+Math.floor(r()*899));
+  const pool=(intl?HUBI:HUBD).filter(h=>h!==from&&h!==to&&km(from,h)>300&&km(h,to)>300&&km(from,h)+km(h,to)<=dist*(intl?1.5:2.2));
+  let hubs=[];const u=r();
+  if(pool.length&&u<(intl?.55:.4)){hubs=[pool[Math.floor(r()*pool.length)]];
+    if(intl&&dist>6500&&pool.length>1&&u<.2){const h2=pool.filter(h=>h!==hubs[0])[Math.floor(r()*(pool.length-1))];hubs=[hubs[0],h2].sort((a,b)=>km(from,a)-km(from,b));
+      if(km(from,hubs[0])+km(hubs[0],hubs[1])+km(hubs[1],to)>dist*1.7)hubs=[hubs[0]]}}
+  const pts=[from,...hubs,to],lay=[],segs=[];let t=x.dep;
+  if(!hubs.length)segs.push({from,to,dep:t,dur:x.dur,code:x.code});
+  else for(let i=0;i<pts.length-1;i++){const d=Math.round(km(pts[i],pts[i+1])/700*60)+35;segs.push({from:pts[i],to:pts[i+1],dep:t,dur:d,code:i?num():x.code});t+=d;
+    if(i<pts.length-2){const l=(intl&&!CITIES.dom.includes(pts[i+1])?90:60)+Math.floor(r()*(intl?240:120));lay.push(l);t+=l}}
+  x.segs=segs;x.lay=lay;x.stops=hubs.length;if(hubs.length)x.dur=t-x.dep;
+}
+function itin(x){return x.segs.map((g,i)=>`<div class="seg"><b>${code(g.from)} ${tm(g.dep)}</b> → <b>${code(g.to)} ${tm(g.dep+g.dur)}</b> <span class="muted">· ${x.carrier} ${g.code} · ${hm(g.dur)}</span></div>`
+  +(i<x.lay.length?`<div class="lay">⏱ Layover at ${g.to} (${code(g.to)}): ${hm(x.lay[i])} · change of flight${CITIES.dom.includes(g.to)?"":" · check transit visa rules"}</div>`:"")).join("")}
+let stopF="all";
 function search(){
   const from=$("from").value,to=$("to").value,date=$("date").value,pax=+$("pax").value;
   if(from===to){$("err").textContent="Pick two different cities.";return}
@@ -281,43 +305,45 @@ function search(){
   for(let i=0;i<8;i++){
     const dep=300+Math.floor(r()*1000),dur=Math.round(dist/speed*60)+(air?40:0)+Math.floor(r()*(air?30:90)),car=pl[Math.floor(r()*pl.length)],bud=BUD.includes(car.n);
     const x={id:mode+i,carrier:car.n,url:car.u,code:(car.c||"")+(100+Math.floor(r()*899)),dep,dur,from,to,date,pax,mode,cabin,bud};
-    if(air)x.price=Math.round(base*CABINS[cabin]*(bud?.82:1)*(.85+r()*.4)/10)*10;
+    if(air){plan(x,r,dist);x.price=Math.round(base*CABINS[cabin]*(bud?.82:1)*Math.pow(.92,x.stops)*(.85+r()*.4)/10)*10}
     else{x.k=car.k;x.pr={};car.k.forEach(c=>x.pr[c]=Math.max(150,Math.round(base*RC[c].m*(.9+r()*.2)/10)*10))}
     out.push(x);
   }
-  last=out;sortBy="price";renderResults();
+  last=out;sortBy="price";stopF="all";renderResults();
 }
 function renderResults(){
   last.sort((a,b)=>sortBy==="price"?keyP(a)-keyP(b):a[sortBy]-b[sortBy]);
   const min=Math.min(...last.map(keyP));
   $("sortbar").classList.remove("hide");
-  $("sortbar").innerHTML='<span class="muted">Sort:</span>'+SORTS.map(([k,l])=>`<button class="${k===sortBy?"on":""}" data-k="${k}">${l}</button>`).join("");
-  $("sortbar").querySelectorAll("button").forEach(b=>b.onclick=()=>{sortBy=b.dataset.k;renderResults()});
-  $("results").innerHTML=last.map((x,i)=>{const rail=x.mode==="rail";return `
+  $("sortbar").innerHTML='<span class="muted">Sort:</span>'+SORTS.map(([k,l])=>`<button class="${k===sortBy?"on":""}" data-k="${k}">${l}</button>`).join("")
+   +(last[0].mode==="rail"?"":'<span class="muted" style="margin-left:8px">Stops:</span>'+[["all","Any"],["0","Non-stop"],["1","1 stop"],["2","2+"]].map(([k,l])=>`<button class="${k===stopF?"on":""}" data-sf="${k}">${l}</button>`).join(""));
+  $("sortbar").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.sf)stopF=b.dataset.sf;else sortBy=b.dataset.k;renderResults()});
+  $("results").innerHTML=last.map((x,i)=>{const rail=x.mode==="rail";if(!rail&&stopF!=="all"&&(stopF==="2"?x.stops<2:x.stops!==+stopF))return "";return `
    <div class="res"><span class="badge">${ini(x.carrier)}</span><div><div class="t">${fmt(x.dep)}</div><div class="muted">${x.from}</div></div>
-   <div class="mid">${link(x.carrier,x.url)} · ${x.code}${x.bud?' <span class="tag">Budget</span>':""}${keyP(x)===min?' <span class="tag best">Cheapest</span>':""}<b></b>${Math.floor(x.dur/60)}h ${x.dur%60}m${rail?"":" · "+x.cabin}</div>
+   <div class="mid">${link(x.carrier,x.url)} · ${x.code}${x.bud?' <span class="tag">Budget</span>':""}${keyP(x)===min?' <span class="tag best">Cheapest</span>':""}<b></b>${Math.floor(x.dur/60)}h ${x.dur%60}m${rail?"":" · "+x.cabin}${rail?"":`<div class="stops">${x.stops?`${x.stops} stop${x.stops>1?"s":""} · ${x.segs.slice(0,-1).map(g=>g.to).join(", ")}`:"Non-stop"}</div>`}</div>
    <div style="text-align:right"><div class="t">${arrT(x.dep,x.dur)}</div><div class="muted">${x.to}</div></div>
    ${rail?`<div class="clsrow">${x.k.map(c=>`<button class="cls" data-i="${i}" data-c="${c}"><b>${c}</b> ${inr(x.pr[c])}<small>${RC[c].n} · ${left(x,c)} seats left</small></button>`).join("")}</div>`
-   :`<div style="text-align:right"><div class="price">${inr(keyP(x))}</div><div class="muted">from, per person</div></div><button class="btn" data-i="${i}">Select</button>`}</div>`}).join("");
+   :`<div style="text-align:right"><div class="price">${inr(keyP(x))}</div><div class="muted">from, per person</div></div><button class="btn" data-i="${i}">Select</button>`}${rail?"":`<div class="clsrow"><button class="lnk" data-d="${i}">Flight details ▾</button></div><div class="det hide" id="det${i}">${itin(x)}</div>`}</div>`}).join("")||'<p class="muted">No flights match this filter. Try another.</p>';
   document.querySelectorAll("#results .btn,#results .cls").forEach(b=>b.onclick=()=>choose(+b.dataset.i,b.dataset.c));
+  document.querySelectorAll("#results .lnk").forEach(b=>b.onclick=()=>$("det"+b.dataset.d).classList.toggle("hide"));
 }
 $("go").onclick=search;
 
 function show(v){["vSearch","vSeat","vPass","vPay","vBook","vAir"].forEach(x=>$(x).classList.toggle("hide",x!==v));
   $("nSearch").classList.toggle("on",v==="vSearch"||v==="vSeat"||v==="vPass"||v==="vPay");$("nAir").classList.toggle("on",v==="vAir");$("hero").classList.toggle("small",v!=="vSearch");$("nBook").classList.toggle("on",v==="vBook")}
 
-function choose(i,c){pick=last[i];sel={fare:"Saver",cls:c||null,coach:c?coachName(c,1):null,seats:[]};renderSeat();show("vSeat")}
+function choose(i,c){pick=last[i];const L=pick.segs?pick.segs.length:1;sel={fare:"Saver",cls:c||null,coach:c?coachName(c,1):null,leg:0,ls:Array.from({length:L},()=>[])};sel.seats=sel.ls[0];renderSeat();show("vSeat")}
 const seatFee=n=>pick.cabin!=="Economy"?0:n<=6?350:(n===12||n===13)?600:0;
-function flightSeats(){const b=pick.cabin==="Business",lay=b?"AC|DF":"ABC|DEF",rows=b||pick.cabin==="Premium Economy"?8:30,r=seeded([pick.from,pick.to,pick.date,pick.code].join()),o=[];
+function flightSeats(){const b=pick.cabin==="Business",lay=b?"AC|DF":"ABC|DEF",rows=b||pick.cabin==="Premium Economy"?8:30,r=seeded([pick.segs[sel.leg].from,pick.segs[sel.leg].to,pick.date,pick.segs[sel.leg].code].join()),o=[];
   for(let n=1;n<=rows;n++)for(const ch of lay)o.push(ch==="|"?{aisle:1,row:n}:{id:n+ch,ch,row:n,tk:r()<.35,fee:seatFee(n)});return o}
-const labels=()=>pick.mode==="rail"?sel.seats.map(n=>{const s=railSeats(pick,sel.cls,sel.coach).find(z=>z.id===n);return `${sel.coach}/${n} ${s.t}`}):sel.seats.slice();
-const fees=()=>pick.mode==="rail"?0:sel.seats.reduce((t,id)=>t+seatFee(parseInt(id)),0);
+const labels=()=>pick.mode==="rail"?sel.seats.map(n=>{const s=railSeats(pick,sel.cls,sel.coach).find(z=>z.id===n);return `${sel.coach}/${n} ${s.t}`}):Array.from({length:pick.pax},(_,k)=>sel.ls.map(a=>a[k]).join(" / "));
+const fees=()=>pick.mode==="rail"?0:sel.ls.flat().reduce((t,id)=>t+seatFee(parseInt(id)),0);
 const farePP=()=>pick.mode==="rail"?pick.pr[sel.cls]:fp(pick,FARES.find(f=>f[0]===sel.fare)[1]);
 function renderSeat(){
   const rail=pick.mode==="rail",need=pick.pax;
-  $("sSum").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · ${rail?RC[sel.cls].n:pick.cabin} · ${need} passenger${need>1?"s":""}`;
+  $("sSum").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · ${rail?RC[sel.cls].n:pick.cabin} · ${need} passenger${need>1?"s":""}${pick.stops?` · ${pick.stops} stop${pick.stops>1?"s":""}`:""}`;
   $("fareBox").innerHTML=rail?"":`<h3>Choose a fare</h3><div class="chips">${FARES.map(f=>`<button class="chip${f[0]===sel.fare?" on":""}" data-f="${f[0]}">${f[0]} · ${inr(fp(pick,f[1]))}<small>${f[2]}</small></button>`).join("")}</div>`;
-  $("coachBox").innerHTML=rail?`<h3>Choose a coach</h3><div class="chips">${Array.from({length:RC[sel.cls].nc},(_,i)=>{const c=coachName(sel.cls,i+1);return `<button class="chip${c===sel.coach?" on":""}" data-co="${c}">${c}<small>${railSeats(pick,sel.cls,c).filter(z=>!z.tk).length} seats left</small></button>`}).join("")}</div>`:"";
+  $("coachBox").innerHTML=rail?`<h3>Choose a coach</h3><div class="chips">${Array.from({length:RC[sel.cls].nc},(_,i)=>{const c=coachName(sel.cls,i+1);return `<button class="chip${c===sel.coach?" on":""}" data-co="${c}">${c}<small>${railSeats(pick,sel.cls,c).filter(z=>!z.tk).length} seats left</small></button>`}).join("")}</div>`:(pick.segs.length>1?`<h3>Choose seats for each flight</h3><div class="chips">${pick.segs.map((g,i)=>`<button class="chip${i===sel.leg?" on":""}" data-l="${i}">Leg ${i+1} · ${code(g.from)} → ${code(g.to)}<small>${sel.ls[i].length}/${need} seats</small></button>`).join("")}</div>`:"");
   let m="";
   if(rail){const c=RC[sel.cls];m=`<div class="berths" style="--cols:${c.cols}">${railSeats(pick,sel.cls,sel.coach).map(z=>`<button class="seat${z.tk?" tk":""}${sel.seats.includes(z.id)?" on":""}${z.gap?" gapL":""}" data-s="${z.id}" ${z.tk?"disabled":""}><b>${z.id}</b><small>${z.t}</small></button>`).join("")}</div>`}
   else{let h="",row=0;for(const z of flightSeats()){if(z.row!==row){if(row)h+="</div>";h+=`<div class="row"><span class="rn">${z.row}</span>`;row=z.row}
@@ -326,17 +352,19 @@ function renderSeat(){
   $("map").innerHTML=m;
   $("legend").innerHTML=`<span><i></i>Free</span><span><i style="background:#d9dee5"></i>Taken</span><span><i style="background:var(--acc)"></i>Yours</span>`+(rail?"":pick.cabin==="Economy"?`<span><i style="border-color:#2f4fd8"></i>Front +${inr(350)}</span><span><i style="border-color:#e29a00"></i>Extra legroom +${inr(600)}</span>`:"");
   const tot=farePP()*need+fees();sel.total=tot;
-  $("tot").textContent=`${sel.seats.length}/${need} seats picked · Fare ${inr(farePP()*need)}${fees()?" + seats "+inr(fees()):""} = ${inr(tot)}`;
+  $("tot").textContent=`${sel.ls.flat().length}/${need*sel.ls.length} seats picked · Fare ${inr(farePP()*need)}${fees()?" + seats "+inr(fees()):""} = ${inr(tot)}`;
   $("fareBox").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{sel.fare=b.dataset.f;renderSeat()});
-  $("coachBox").querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{sel.coach=b.dataset.co;sel.seats=[];renderSeat()});
+  $("coachBox").querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{sel.coach=b.dataset.co;sel.ls[0]=sel.seats=[];renderSeat()});
+  $("coachBox").querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{sel.leg=+b.dataset.l;sel.seats=sel.ls[sel.leg];renderSeat()});
   $("map").querySelectorAll(".seat:not(.tk)").forEach(b=>b.onclick=()=>{const id=rail?+b.dataset.s:b.dataset.s,k=sel.seats.indexOf(id);
     if(k>-1)sel.seats.splice(k,1);else{if(sel.seats.length>=need)sel.seats.shift();sel.seats.push(id)}$("err3").textContent="";renderSeat()});
 }
 $("auto").onclick=()=>{const need=pick.pax,pool=pick.mode==="rail"?railSeats(pick,sel.cls,sel.coach).filter(z=>!z.tk).map(z=>z.id):flightSeats().filter(z=>!z.aisle&&!z.tk&&!z.fee).map(z=>z.id);
-  sel.seats=pool.slice(0,need);renderSeat()};
+  sel.seats=sel.ls[sel.leg]=pool.slice(0,need);renderSeat()};
 $("backR").onclick=()=>show("vSearch");
 $("toPass").onclick=()=>{
-  if(sel.seats.length!==pick.pax){$("err3").textContent=`Pick ${pick.pax} seat${pick.pax>1?"s":""} (${sel.seats.length} picked), or tap Auto-pick.`;return}
+  const bad=sel.ls.findIndex(a=>a.length!==pick.pax);
+  if(bad>-1){if(sel.ls.length>1){sel.leg=bad;sel.seats=sel.ls[bad];renderSeat()}$("err3").textContent=`Pick ${pick.pax} seat${pick.pax>1?"s":""} for ${sel.ls.length>1?"flight leg "+(bad+1):"this journey"} (${sel.ls[bad].length} picked), or tap Auto-pick.`;return}
   $("sel").textContent=`${pick.from} to ${pick.to} · ${pick.date} · ${fmt(pick.dep)} · ${pick.carrier} ${pick.code} · Seats ${labels().join(", ")} · ${inr(sel.total)} total`+(pick.mode==="intl"?" · Carry a valid passport and check visa rules.":"");
   $("paxForms").innerHTML=Array.from({length:pick.pax},(_,k)=>`
    <div class="grid" style="margin-top:12px"><label>Passenger ${k+1} name<input class="pn" autocomplete="name"></label>
@@ -395,7 +423,7 @@ function renderBookings(title){
    <div class="ticket" style="--tc:${b.mode==="rail"?"#0f8a6a":"#2f4fd8"}">
     <div class="main"><div class="muted">${b.mode==="rail"?"Train":b.mode==="intl"?"International flight":"Flight"} · ${link(b.carrier,b.url)} ${b.code} · ${b.cls}</div>
      <div class="route">${code(b.from)}<i></i>${code(b.to)}</div>
-     <div>${b.from} to ${b.to}</div><div class="muted">${b.date} · departs ${fmt(b.dep)} · arrives ${arrT(b.dep,b.dur)}</div>
+     <div>${b.from} to ${b.to}</div><div class="muted">${b.date} · departs ${fmt(b.dep)} · arrives ${arrT(b.dep,b.dur)}</div>${b.segs&&b.segs.length>1?`<div class="itin">${itin(b)}</div>`:b.segs?'<div class="muted">Non-stop</div>':""}
      <div style="margin-top:8px">${b.names.map((n,k)=>`${n} <span class="muted">· seat ${b.seats[k]}</span>`).join("<br>")}</div></div>
     <div class="stub"><span class="muted">Booking ref</span><span class="pnr">${b.pnr}</span>
      <span class="muted">Paid ${inr(b.total||b.price*b.pax)}</span>${b.pay?`<span class="muted">${b.pay}</span>`:""}
