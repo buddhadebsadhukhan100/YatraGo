@@ -416,6 +416,43 @@ function finalize(via){
   save();renderBookings("Booking confirmed");show("vBook");
 }
 
+const A=t=>String(t).replace(/₹/g,"Rs. ").replace(/[·•]/g,"-").replace(/→/g,"to").replace(/[^\x20-\x7E]/g,"");
+const E=t=>A(t).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+function ticketPDF(b){
+  const rail=b.mode==="rail",col=rail?[.06,.54,.42]:[.18,.31,.85],ink=[.05,.1,.18],gr=[.38,.45,.55],wh=[1,1,1];let c="";
+  const rect=(x,y,w,h,k)=>{c+=`${k.join(" ")} rg ${x} ${y} ${w} ${h} re f\n`};
+  const txt=(t,x,y,z,bd,k)=>{c+=`BT /F${bd?2:1} ${z} Tf ${(k||ink).join(" ")} rg ${x} ${y} Td (${E(t)}) Tj ET\n`};
+  rect(0,742,595,100,col);txt("YatraGo",50,788,28,1,wh);txt("E-TICKET",440,792,16,1,wh);
+  txt("Booking reference",50,705,11,0,gr);txt(b.pnr,50,674,30,1);
+  txt((rail?"Train":b.mode==="intl"?"International flight":"Flight")+" - "+b.carrier+" "+b.code,300,690,12,1);txt(b.cls,300,672,11,0,gr);
+  rect(50,650,495,1,[.8,.85,.9]);
+  txt(code(b.from),50,598,42,1);txt("to",190,606,14,0,gr);txt(code(b.to),240,598,42,1);
+  txt(b.from+"  to  "+b.to,50,572,13,0);
+  txt(b.date+"   Departs "+fmt(b.dep)+"   Arrives "+arrT(b.dep,b.dur)+"   ("+hm(b.dur)+")",50,548,12,0,gr);
+  let y=512;
+  if(b.segs&&b.segs.length>1){txt("Itinerary",50,y,13,1);y-=20;
+    b.segs.forEach((g,i)=>{txt(`${code(g.from)} ${tm(g.dep)}  to  ${code(g.to)} ${tm(g.dep+g.dur)}   ${b.carrier} ${g.code}   ${hm(g.dur)}`,50,y,11,0);y-=16;
+      if(i<b.lay.length){txt(`Layover at ${g.to}: ${hm(b.lay[i])} - change of flight`,70,y,10,0,gr);y-=16}});y-=10}
+  else if(b.segs){txt("Non-stop flight",50,y,12,0,gr);y-=26}
+  txt("Passengers",50,y,13,1);y-=20;
+  b.names.forEach((n,i)=>{txt(`${i+1}. ${n}`,50,y,12,0);txt("Seat/berth: "+(b.seats[i]||"-"),320,y,12,0);y-=18});
+  y-=14;rect(50,y-48,495,60,[.93,.96,.99]);
+  txt("Amount paid: "+inr(b.total||b.price*b.pax),64,y-8,13,1);txt("Payment: "+(b.pay||"-"),64,y-28,11,0,gr);
+  txt("Demo ticket. Not valid for travel. Fares, times and seats are sample data.",50,60,9,0,gr);
+  const o=[];o[1]="<< /Type /Catalog /Pages 2 0 R >>";o[2]="<< /Type /Pages /Kids [3 0 R] /Count 1 >>";
+  o[3]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>";
+  o[4]=`<< /Length ${c.length} >>\nstream\n${c}endstream`;o[5]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";o[6]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+  let out="%PDF-1.4\n";const off=[];
+  for(let i=1;i<=6;i++){off[i]=out.length;out+=`${i} 0 obj\n${o[i]}\nendobj\n`}
+  const x=out.length;
+  out+="xref\n0 7\n0000000000 65535 f \n"+off.slice(1).map(v=>String(v).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  const url=URL.createObjectURL(new Blob([out],{type:"application/pdf"})),name="YatraGo-"+b.pnr+".pdf";
+  const a=document.createElement("a");a.href=url;a.download=name;a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+  const m=document.getElementById("pm-"+b.pnr);
+  if(m)m.innerHTML=`<a class="a" href="${url}" target="_blank" rel="noopener" download="${name}">Download didn't start? Tap here to open the PDF</a>`;
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  return out;
+}
 function renderBookings(title){
   $("bTitle").textContent=title||"My bookings";
   $("cnt").textContent=bookings.length?`(${bookings.length})`:"";
@@ -427,8 +464,9 @@ function renderBookings(title){
      <div style="margin-top:8px">${b.names.map((n,k)=>`${n} <span class="muted">· seat ${b.seats[k]}</span>`).join("<br>")}</div></div>
     <div class="stub"><span class="muted">Booking ref</span><span class="pnr">${b.pnr}</span>
      <span class="muted">Paid ${inr(b.total||b.price*b.pax)}</span>${b.pay?`<span class="muted">${b.pay}</span>`:""}
-     <button class="btn ghost danger" data-c="${i}" style="margin-top:8px">Cancel</button></div></div>`).join("")
+     <button class="btn" data-p="${i}" style="margin-top:10px;padding:10px">Download PDF ticket</button><div class="muted" id="pm-${b.pnr}" style="font-size:12px;margin-top:6px"></div><button class="btn ghost danger" data-c="${i}" style="margin-top:8px">Cancel</button></div></div>`).join("")
    :`<p class="muted">No bookings yet. Search for a trip to get started.</p>`;
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>ticketPDF(bookings[+b.dataset.p]));
   document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
     if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to confirm";return}
     bookings.splice(+b.dataset.c,1);save();renderBookings();});
